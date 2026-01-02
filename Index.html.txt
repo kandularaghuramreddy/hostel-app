@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>Sai Ganesh Mens Hostel</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+
+  <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-firestore-compat.js"></script>
+
+  <style>
+    body { font-family: Arial; background:#f2f2f2; padding:15px }
+    h2 { text-align:center }
+    input, button { width:100%; padding:10px; margin:6px 0 }
+    button { background:#007bff; color:white; border:none }
+    .card { background:white; padding:10px; margin-top:10px; border-radius:6px }
+    .delete { background:red }
+  </style>
+</head>
+<body>
+
+<h2>🏠 Sai Ganesh Mens Hostel</h2>
+
+<input id="name" placeholder="Resident Name">
+<input id="room" placeholder="Room Number">
+<input id="phone" placeholder="Mobile Number">
+<input id="amount" placeholder="Monthly Rent">
+<input id="duedate" type="date">
+
+<button onclick="addResident()">Save</button>
+
+<div id="list"></div>
+
+<script>
+const firebaseConfig = {
+  apiKey: "PASTE_YOUR_API_KEY",
+  authDomain: "PASTE_AUTH_DOMAIN",
+  projectId: "PASTE_PROJECT_ID",
+  storageBucket: "PASTE_BUCKET",
+  messagingSenderId: "PASTE_ID",
+  appId: "PASTE_APP_ID"
+};
+
+firebase.initializeApp(firebaseConfig);
+const db = firebase.firestore();
+
+function addResident() {
+  db.collection("residents").add({
+    name: name.value,
+    room: room.value,
+    phone: phone.value,
+    amount: amount.value,
+    duedate: duedate.value,
+    created: new Date()
+  });
+  name.value = room.value = phone.value = amount.value = "";
+}
+
+db.collection("residents").orderBy("created","desc")
+.onSnapshot(snapshot => {
+  list.innerHTML = "";
+  snapshot.forEach(doc => {
+    let d = doc.data();
+    list.innerHTML += `
+      <div class="card">
+        <b>${d.name}</b><br>
+        Room: ${d.room}<br>
+        Phone: ${d.phone}<br>
+        Rent: ₹${d.amount}<br>
+        Due: ${d.duedate}<br><br>
+        <button class="delete" onclick="del('${doc.id}')">Delete</button>
+      </div>`;
+  });
+});
+
+function del(id) {
+  db.collection("residents").doc(id).delete();
+}
+</script>
+
+</body>
+</html>
